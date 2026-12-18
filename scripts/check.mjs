@@ -22,6 +22,12 @@ for (const l of cfg.links || []) {
   if (!/^(https?:|mailto:|tel:|tg:)/i.test(l.url || "")) problems.push(`links: url of "${l.id}" must start with https://, mailto: or tel:`);
   ids.add(l.id);
 }
+for (const p of cfg.projects || []) {
+  if (!p?.repo && !/^https?:/i.test(p?.url || "")) problems.push(`projects: "${p?.name || "?"}" needs a repo or a url that starts with https://`);
+  if (p?.repo && !/^[\w.-]+$/.test(p.repo)) problems.push(`projects: repo "${p.repo}" must be only the repository name`);
+  if (p?.repo && !p.url && !cfg.social?.github) problems.push(`projects: "${p.repo}" needs social.github or a url`);
+}
+if (cfg.donate?.reymitPage && !/^[\w.-]+$/.test(cfg.donate.reymitPage)) problems.push("donate.reymitPage: write only NAME from reymit.ir/NAME");
 const raw = readFileSync(new URL("../site.config.js", import.meta.url), "utf8");
 if (/\b\d{8,10}:[\w-]{35}\b/.test(raw) || /\bAIza[\w-]{35}\b/.test(raw) || /\bgh[pousr]_\w{30,}/.test(raw)) problems.push("a token or API key is in site.config.js: remove it and revoke it");
 

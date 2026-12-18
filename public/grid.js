@@ -234,12 +234,15 @@
     raf = requestAnimationFrame(animate);
     if (document.hidden || now - gridLastF < GRID_MS) return;
     gridLastF = now;
+    if (window.LZ_LITE && window.LZ_LITE()){ raf = null; pkt.list = []; ripples = []; mouse.x = mouse.y = target.x = target.y = -9999; draw(now); return; }
     mouse.x = lerpN(mouse.x, target.x, LERP_SPEED);
     mouse.y = lerpN(mouse.y, target.y, LERP_SPEED);
     draw(now);
   }
 
+  window.addEventListener('resize', function(){ if (!raf) draw(performance.now()); });
   window.LZ_GRID = {
+    wake: function(){ if (!raf && !reduced) raf = requestAnimationFrame(animate); },
     setIdle: function(){},
     setTheme: function(a1, a2){
       theme.lineActive = { r:a1[0], g:a1[1], b:a1[2], a:0.85 };

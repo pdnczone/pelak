@@ -69,33 +69,33 @@
   var I18N = {
     fa: {
       telegram: 'تلگرام', youtube: 'یوتوب', instagram: 'اینستاگرام', github: 'گیتهاب',
-      latest: 'آخرین ویدیو', latestMany: 'آخرین ویدیوها',
+      mineTitle: 'پروژه‌های دیگر من', liteBtn: 'سبک', liteOn: 'حالت سبک روشن شد: افکت‌ها خاموشن', liteOff: 'افکت‌ها روشن شدن', latest: 'آخرین ویدیو', latestMany: 'آخرین ویدیوها',
       fromChannel: 'از کانال', featured: 'پروژه‌ی منتخب', updated: 'آپدیت', starsU: 'ستاره', forksU: 'فورک',
       qr: 'کد QR', terminal: 'ترمینال', copyLink: 'کپی لینک', save: 'ذخیره', close: 'بستن', copied: 'کپی شد',
       views: 'بازدید', likes: 'لایک', comments: 'کامنت',
-      members: 'عضو', subscribers: 'سابسکرایبر', stars: 'ستاره ★',
+      members: 'عضو', followers: 'فالوور', subscribers: 'سابسکرایبر', stars: 'ستاره ★',
       guestbook: 'یادگاری', guestbookTitle: 'پیام‌های یادگاری', gbSubmit: 'ثبت پیام',
       goalLabel: 'هدف:',
       lastSupport: 'آخرین حمایت', newSupport: 'حمایت جدید رسید! 💚', beFirst: 'اولین حامی باش 💎', topDonor: 'حامی طلایی 👑',
       myCard: 'کارت من', achTitle: 'دستاوردها', achNew: 'دستاورد جدید', download: 'دانلود', share: 'اشتراک', cardMaking: 'در حال ساخت کارت…', cardErr: 'ساخت کارت ناموفق بود',
       mapTitle: 'بازدیدکننده‌ها از سراسر دنیا', mapCountries: 'کشور', mapVisits: 'بازدید', mapWeek: 'این هفته', mapYou: 'تو اینجایی',
       tipTitle: 'نکتهٔ روز لینوکس', tipCopy: 'کپی', tipNext: 'نکتهٔ بعدی',
-      snakeSubmit: 'ثبت رکورد', snakeAgain: 'دوباره', snakeReady: 'یکی از کلیدهای جهت رو بزن یا روی صفحه بکش', snakeOver: 'بازی تموم شد', snakeName: 'اسمت', snakeBoard: 'رکوردداران', snakeChamp: 'قهرمان', snakePlay: 'بازی کن و اسمت رو بالا ببر', snakeSaved: 'ثبت شد! رتبهٔ تو', snakeFail: 'ثبت نشد', idleHint: 'برای بیدار شدن تکون بده'
+      snakeSubmit: 'ثبت رکورد', snakeAgain: 'دوباره', snakeReady: 'یکی از کلیدهای جهت رو بزن یا روی صفحه بکش', snakeOver: 'بازی تموم شد', snakeName: 'اسمت', snakeBoard: 'رکوردداران', snakeChamp: 'قهرمان', snakePlay: 'بازی کن و اسمت رو بالا ببر', snakeSaved: 'ثبت شد! رتبهٔ تو', snakeFail: 'ثبت نشد', snakeSlow: 'بازی بیش از حد متوقف یا کند شده بود', snakeReload: 'صفحه را دوباره باز کن و از نو بازی کن', idleHint: 'برای بیدار شدن تکون بده'
     },
     en: {
       telegram: 'Telegram', youtube: 'YouTube', instagram: 'Instagram', github: 'GitHub',
-      latest: 'Latest video', latestMany: 'Latest videos',
+      mineTitle: 'More of my projects', liteBtn: 'Lite', liteOn: 'Lite mode on: effects are off', liteOff: 'Effects are back on', latest: 'Latest video', latestMany: 'Latest videos',
       fromChannel: 'From the channel', featured: 'Featured project', updated: 'Updated', starsU: 'stars', forksU: 'forks',
       qr: 'QR code', terminal: 'Terminal', copyLink: 'Copy link', save: 'Save', close: 'Close', copied: 'Copied',
       views: 'views', likes: 'likes', comments: 'comments',
-      members: 'members', subscribers: 'subscribers', stars: 'stars ★',
+      members: 'members', followers: 'followers', subscribers: 'subscribers', stars: 'stars ★',
       guestbook: 'Guestbook', guestbookTitle: 'Messages', gbSubmit: 'Send Message',
       goalLabel: 'Goal:',
       lastSupport: 'Latest support', newSupport: 'New support just landed! 💚', beFirst: 'Be the first supporter 💎', topDonor: 'Top Supporter 👑',
       myCard: 'My card', achTitle: 'Achievements', achNew: 'New achievement', download: 'Download', share: 'Share', cardMaking: 'Making your card…', cardErr: 'Could not make the card',
       mapTitle: 'Visitors around the world', mapCountries: 'countries', mapVisits: 'visits', mapWeek: 'this week', mapYou: 'you are here',
       tipTitle: 'Linux tip of the day', tipCopy: 'Copy', tipNext: 'Next tip',
-      snakeSubmit: 'Submit score', snakeAgain: 'Play again', snakeReady: 'Press an arrow key or swipe to start', snakeOver: 'Game over', snakeName: 'Your name', snakeBoard: 'Top players', snakeChamp: 'Champion', snakePlay: 'Play and climb the board', snakeSaved: 'Saved! Your rank', snakeFail: 'Could not save', idleHint: 'move to wake up'
+      snakeSubmit: 'Submit score', snakeAgain: 'Play again', snakeReady: 'Press an arrow key or swipe to start', snakeOver: 'Game over', snakeName: 'Your name', snakeBoard: 'Top players', snakeChamp: 'Champion', snakePlay: 'Play and climb the board', snakeSaved: 'Saved! Your rank', snakeFail: 'Could not save', snakeSlow: 'the game was paused or slowed for too long', snakeReload: 'reload the page and play again', idleHint: 'move to wake up'
     }
   };
 
@@ -328,6 +328,16 @@
     }
     el.hidden = false;
     gridEl.classList.add('has-project');
+  }
+
+  // live stars in the "more projects" list
+  function renderRepoStars(repos){
+    var els = document.querySelectorAll('.mc [data-repo]');
+    for (var i = 0; i < els.length; i++){
+      var s = repos[els[i].getAttribute('data-repo')];
+      els[i].hidden = !s;
+      if (s) els[i].querySelector('b').textContent = fmtBig(s);
+    }
   }
 
   // ── Copy helpers, toast, QR dialog ──
@@ -630,6 +640,7 @@
       if (!statsData){ termLine('Still loading, try again in a second.', 'dim'); return; }
       termLine(['  ', { t: pad('telegram', 11), c: 'ok' }, num(statsData.telegram) + ' members']);
       termLine(['  ', { t: pad('youtube', 11), c: 'ok' }, num(statsData.youtube) + ' subscribers']);
+      if (typeof statsData.instagram === 'number') termLine(['  ', { t: pad('instagram', 11), c: 'ok' }, num(statsData.instagram) + ' followers']);
       termLine(['  ', { t: pad('github', 11), c: 'ok' }, num(statsData.github) + ' stars']);
     },
     latest: function(){
@@ -858,6 +869,48 @@
   }
   applyLang(lang, false);
 
+  // in-site click counter: summed in memory, sent once when the page is hidden or closed
+  if (!off('clickStats')) (function(){
+    var pend = {}, n = 0;
+    function send(){
+      if (!n) return;
+      var body = JSON.stringify(pend); pend = {}; n = 0;
+      try { if (!navigator.sendBeacon || !navigator.sendBeacon('/api/click', body)) fetch('/api/click', { method: 'POST', body: body, keepalive: true }).catch(function(){}); } catch (e) {}
+    }
+    document.addEventListener('click', function(e){
+      var el = e.target && e.target.closest && e.target.closest('a,button,[role=button],.mc,.qrow,.tile');
+      if (!el) return;
+      var href = el.getAttribute('href') || '', key = el.getAttribute('data-track') || el.id || '';
+      if (href.indexOf('/go/') === 0) return;
+      if (!key && el.getAttribute('data-set-lang')) key = 'lang-' + el.getAttribute('data-set-lang');
+      if (!key && el.getAttribute('data-mode')) key = 'map-' + el.getAttribute('data-mode');
+      if (!key && /^https?:/.test(href)){
+        var gh = SITE.github && href.split('github.com/' + SITE.github + '/')[1];
+        try { key = gh ? 'gh:' + gh.split('/')[0] : new URL(href).hostname.replace('www.', ''); } catch (x) {}
+      }
+      if (!key){ var t = el.querySelector('[data-i18n]'); key = (t && t.getAttribute('data-i18n')) || el.getAttribute('data-i18n') || ''; }
+      if (!key) key = String(el.className || el.tagName).split(' ')[0];
+      key = String(key).replace(/[^A-Za-z0-9:_.-]/g, '').slice(0, 40);
+      if (!key) return;
+      pend[key] = (pend[key] || 0) + 1; n++;
+      if (n >= 50) send();
+    }, true);
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') send(); });
+    window.addEventListener('pagehide', send);
+  })();
+
+  var liteBtn = document.getElementById('liteBtn');
+  function paintLite(){ liteBtn.setAttribute('aria-pressed', window.LZ_LITE() ? 'true' : 'false'); }
+  paintLite();
+  liteBtn.addEventListener('click', function(){
+    var on = !window.LZ_LITE();
+    document.documentElement.classList.toggle('lite', on);
+    try { localStorage.setItem('lite', on ? '1' : '0'); } catch (e) {}
+    paintLite();
+    if (window.LZ_GRID) window.LZ_GRID.wake();
+    if (typeof toast === 'function') toast(I18N[lang][on ? 'liteOn' : 'liteOff']);
+  });
+
   // ── Spotlight that follows the pointer inside each card ──
   var cards = document.querySelectorAll('.tile, .video, .posts, .project');
   for (var t = 0; t < cards.length; t++){
@@ -906,6 +959,7 @@
     }
     var lastX = 0, lastY = 0;
     var tiltLoop = function(){
+      if (window.LZ_LITE()){ if (lastX || lastY){ mark.style.transform = ''; lastX = lastY = cur.x = cur.y = 0; } setTimeout(function(){ requestAnimationFrame(tiltLoop); }, 600); return; }
       cur.x += (tilt.x - cur.x) * 0.12;
       cur.y += (tilt.y - cur.y) * 0.12;
       if (Math.abs(cur.x - lastX) > 0.005 || Math.abs(cur.y - lastY) > 0.005){
@@ -970,6 +1024,7 @@
       }
       if (d.posts && d.posts.length){ posts = d.posts; renderPosts(); }
       if (d.repo && d.repo.name){ repo = d.repo; renderProject(true); }
+      if (d.repos) renderRepoStars(d.repos);
     })
     .catch(function(){
       giveUp();
@@ -1901,10 +1956,11 @@
     }).catch(function(){});
   }
   var mapLastF = 0, MAP_MS = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 42 : 32; // ~24 fps on phones, ~30 on desktop
+  var mapPoke = 0, mapLiteF = 0; // lite mode: the map is drawn once, then only while it is touched
   function mapLoop(now){
     if (wvisible && !document.hidden && now - mapLastF >= MAP_MS){
       mapLastF = now;
-      if (!reduce && now - wspawn > 1300){
+      if (!reduce && !window.LZ_LITE() && now - wspawn > 1300){
         wspawn = now;
         var keys = Object.keys(geo.countries);
         if (keys.length){
@@ -1915,7 +1971,7 @@
           addRipple(chosen, 8, '90,160,255');
         }
       }
-      if (!reduce) mapDraw(now);
+      if (!reduce && (!window.LZ_LITE() || now - mapPoke < 1500 || !mapLiteF)){ mapDraw(now); mapLiteF = 1; }
     }
     requestAnimationFrame(mapLoop);
   }
@@ -1973,6 +2029,7 @@
     }
     wdrag = null; gl.lastDrag = performance.now();
   }
+  ['pointerdown', 'pointermove', 'wheel'].forEach(function(ev){ wbox.addEventListener(ev, function(){ mapPoke = performance.now(); }, { passive: true }); });
   wbox.addEventListener('pointerup', dragEnd);
   wbox.addEventListener('pointercancel', dragEnd);
   wbox.addEventListener('pointerleave', function(){ if (!wdrag) wtip.hidden = true; });
@@ -2065,9 +2122,9 @@
   if (/[?&]fx=donate/.test(location.search)) setTimeout(function(){ celebrate({ current: 0 }, { current: 1, last: { name: 'Demo', amount: 250000 } }); }, 2500);
 
   // idle: every card on screen falls to the floor (gravity, a small bounce, the page shakes), then springs back on wake
-  var fxFallen = [];
+  var fxFallen = [], fxShake = null;
   function fallCards(on){
-    if (reduce || !document.body.animate) return;
+    if (reduce || !document.body.animate || (on && window.LZ_LITE())) return;
     var i;
     if (on){
       var vh = window.innerHeight, items = document.querySelectorAll('main .side > *, main .grid > *'), k = 0;
@@ -2087,12 +2144,13 @@
         k++;
       }
       var m = document.querySelector('main');
-      if (m && k) m.animate([{ translate: '0 0' }, { translate: '0 5px' }, { translate: '0 -2px' }, { translate: '0 0' }], { duration: 320, delay: (k - 1) * 90 + 920 });
+      if (m && k) fxShake = m.animate([{ translate: '0 0' }, { translate: '0 5px' }, { translate: '0 -2px' }, { translate: '0 0' }], { duration: 320, delay: (k - 1) * 90 + 920 });
     } else {
+      if (fxShake){ fxShake.cancel(); fxShake = null; }
       for (i = 0; i < fxFallen.length; i++){
         var f = fxFallen[i], cs = getComputedStyle(f.el), from = { translate: cs.translate, rotate: cs.rotate };
         f.a.cancel();
-        f.el.animate([from, { translate: '0 0', rotate: '0deg' }], { duration: 750, delay: i * 35, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' });
+        f.el.animate([from, { translate: '0 0', rotate: '0deg' }], { duration: 380, delay: Math.min(i * 12, 120), easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' });
       }
       fxFallen = [];
     }
@@ -2157,37 +2215,60 @@
   function snFood(){
     var f, ok;
     do {
-      f = { x: Math.floor(Math.random() * SN), y: Math.floor(Math.random() * SN) };
+      f = { x: Math.floor(sn.rand() * SN), y: Math.floor(sn.rand() * SN) };
       ok = true;
       for (var i = 0; i < sn.body.length; i++) if (sn.body[i].x === f.x && sn.body[i].y === f.y) ok = false;
     } while (!ok);
     sn.food = f;
   }
   function snScoreText(){ snEl('snScore').textContent = sn.score; snEl('snBest').textContent = sn.best; }
+  function snRandom(a){
+    return function(){
+      a = a + 1831565813 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
   function snReset(){
     clearTimeout(sn.timer);
+    sn.game = (sn.game || 0) + 1; sn.moves = []; sn.t = 0; sn.finish = null;
     sn.body = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
     sn.dir = { x: 1, y: 0 }; sn.queue = []; sn.score = 0; sn.speed = 140; sn.sid = ''; sn.state = 'ready';
-    snFood(); snScoreText();
+    sn.food = { x: -9, y: -9 }; snScoreText();
     snEl('snOver').hidden = true;
   }
   function snSchedule(){ clearTimeout(sn.timer); sn.timer = setTimeout(snTick, sn.speed); }
   function snBegin(){
-    sn.state = 'play';
-    fetch('/api/snake/start', { method: 'POST' }).then(function(r){ return r.json(); }).then(function(j){ sn.sid = j.sid || ''; }).catch(function(){});
-    snSchedule();
+    // The food order comes from the server's session, so the game starts once it arrives (or unranked after 8s).
+    var game = sn.game;
+    sn.state = 'loading';
+    function go(sid){
+      if (game !== sn.game || sn.state !== 'loading') return;
+      sn.sid = sid;
+      sn.rand = sid ? snRandom(parseInt(sid.split('.')[2].slice(0, 8), 16)) : Math.random;
+      snFood();
+      sn.state = 'play';
+      snSchedule();
+    }
+    var wait = setTimeout(function(){ go(''); }, 8000);
+    fetch('/api/snake/start', { method: 'POST' }).then(function(r){ return r.json(); }).then(function(j){ clearTimeout(wait); go(j.sid || ''); }).catch(function(){ clearTimeout(wait); go(''); });
   }
   function snTurn(dx, dy){
     if (sn.state === 'ready'){ snBegin(); }
     else if (sn.state === 'paused'){ sn.state = 'play'; snSchedule(); }
-    if (sn.state !== 'play') return;
+    if (sn.state !== 'play' && sn.state !== 'loading') return;
     var last = sn.queue.length ? sn.queue[sn.queue.length - 1] : sn.dir;
     if ((last.x === -dx && last.y === -dy) || (last.x === dx && last.y === dy)) return;
     if (sn.queue.length < 2) sn.queue.push({ x: dx, y: dy });
   }
   function snTick(){
     if (sn.state !== 'play') return;
-    if (sn.queue.length) sn.dir = sn.queue.shift();
+    if (sn.queue.length){
+      sn.dir = sn.queue.shift();
+      sn.moves.push(sn.t * 4 + (sn.dir.x === 1 ? 0 : sn.dir.y === 1 ? 1 : sn.dir.x === -1 ? 2 : 3));
+    }
+    sn.t++;
     var head = { x: sn.body[0].x + sn.dir.x, y: sn.body[0].y + sn.dir.y }, i, hit = false;
     if (head.x < 0 || head.y < 0 || head.x >= SN || head.y >= SN) hit = true;
     for (i = 0; i < sn.body.length - 1 && !hit; i++) if (sn.body[i].x === head.x && sn.body[i].y === head.y) hit = true;
@@ -2220,24 +2301,35 @@
     var over = snEl('snOver');
     snEl('snOverTitle').textContent = I18N[lang].snakeOver + ' · ' + sn.score;
     var canSubmit = sn.score >= 1 && !!sn.sid;
-    snEl('snOverMsg').textContent = canSubmit ? I18N[lang].snakeName : '';
+    snEl('snOverMsg').textContent = canSubmit ? I18N[lang].snakeName : (sn.score >= 1 ? I18N[lang].snakeFail : '');
+    if (canSubmit) { sn.finish = snFinish(); sn.finish.catch(function(){}); }
     snEl('snName').hidden = !canSubmit; snEl('snSubmit').hidden = !canSubmit;
     snEl('snSubmit').disabled = false;
     snEl('snName').value = lsGet('lz_name', '');
     over.hidden = false;
   }
+  function snFinish(){
+    return fetch('/api/snake/finish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: sn.sid, moves: sn.moves }) })
+      .then(function(r){ return r.json(); });
+  }
   function snSubmit(){
+    if (!sn.finish) return;
     var name = snEl('snName').value.trim();
     lsSet('lz_name', name);
     snEl('snSubmit').disabled = true;
-    fetch('/api/snake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: sn.sid, name: name, score: sn.score }) })
-      .then(function(r){ return r.json(); }).then(function(d){
+    var sid = sn.sid;
+    sn.finish.catch(function(){ sn.finish = snFinish(); return sn.finish; }).then(function(f){
+      if (!f.ok) return f;
+      return fetch('/api/snake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: sid, name: name, proof: f.proof }) })
+        .then(function(r){ return r.json(); });
+    }).then(function(d){
         if (d.ok){
           snEl('snOverMsg').textContent = I18N[lang].snakeSaved + ' #' + d.rank;
           snEl('snName').hidden = true; snEl('snSubmit').hidden = true;
           snBoardLoad();
         } else {
-          snEl('snOverMsg').textContent = I18N[lang].snakeFail + (d.error ? ': ' + d.error : '');
+          var why = d.error === 'game took too long' ? I18N[lang].snakeSlow : (d.error === 'bad game' || d.error === 'reload the page and play again') ? I18N[lang].snakeReload : d.error;
+          snEl('snOverMsg').textContent = I18N[lang].snakeFail + (why ? ': ' + why : '');
           snEl('snName').hidden = true; snEl('snSubmit').hidden = true;
         }
       }).catch(function(){ snEl('snOverMsg').textContent = I18N[lang].snakeFail; snEl('snSubmit').disabled = false; });
@@ -2296,18 +2388,18 @@
   byId('snChamp').addEventListener('click', openSnake);
   var pads = document.querySelectorAll('.sn-pad button');
   for (var pdi = 0; pdi < pads.length; pdi++) (function(b){
-    b.addEventListener('pointerdown', function(e){ e.preventDefault(); snTurn(parseInt(b.getAttribute('data-dx'), 10), parseInt(b.getAttribute('data-dy'), 10)); });
+    b.addEventListener('pointerdown', function(e){ e.preventDefault(); if (e.isTrusted) snTurn(parseInt(b.getAttribute('data-dx'), 10), parseInt(b.getAttribute('data-dy'), 10)); });
   })(pads[pdi]);
   snCv.addEventListener('touchstart', function(e){ if (e.touches[0]) sn.swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   snCv.addEventListener('touchend', function(e){
-    if (!sn.swipe || !e.changedTouches[0]) return;
+    if (!e.isTrusted || !sn.swipe || !e.changedTouches[0]) return;
     var dx = e.changedTouches[0].clientX - sn.swipe.x, dy = e.changedTouches[0].clientY - sn.swipe.y;
     sn.swipe = null;
     if (Math.abs(dx) < 18 && Math.abs(dy) < 18){ snTurn(sn.dir.x, sn.dir.y); return; }
     if (Math.abs(dx) > Math.abs(dy)) snTurn(dx > 0 ? 1 : -1, 0); else snTurn(0, dy > 0 ? 1 : -1);
   }, { passive: true });
   document.addEventListener('keydown', function(e){
-    if (!snakeDlg.hasAttribute('open')) return;
+    if (!e.isTrusted || !snakeDlg.hasAttribute('open')) return;
     var tag = e.target && e.target.tagName;
     if (tag === 'INPUT'){ if (e.key === 'Enter') snSubmit(); return; }
     var k = String(e.key || '').toLowerCase(), map = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };

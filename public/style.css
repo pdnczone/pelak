@@ -1455,23 +1455,25 @@ html[data-lang="en"] .donate #dgoal::before{ content:"of"; font-family:'Inter','
 }
 .tile:hover .icon-wrap{ box-shadow: 0 0 18px rgba(var(--c), .3), inset 0 1px 0 rgba(255,255,255,.12); }
 
-/* support-free links (extra links / guestbook) as one compact list card instead of three big tiles */
+/* extra links and guestbook as square tiles; a short last row fills the width */
 .quick{
-  --c: 139,92,246;
-  grid-column: 1 / -1; display:flex; flex-direction:column; overflow:hidden;
-  border-radius: var(--r-card); border: 1px solid var(--border);
-  background-color: var(--surface);
-  background-image: linear-gradient(180deg, rgba(var(--c), .05), transparent 60%);
-  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  grid-column: 1 / -1; display:flex; flex-wrap:wrap; gap: .7rem;
   animation: card-in .5s var(--ease) calc(var(--d, 0s) * .5) backwards;
 }
 .qrow{
-  display:flex; align-items:center; gap: .9rem; padding: .8rem 1.1rem;
+  flex: 1 1 calc((100% - 1.4rem) / 3 - 1px); min-width: 0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap: .55rem;
+  min-height: 118px; padding: .7rem .4rem; text-align:center;
   color: var(--text); text-decoration:none; cursor:pointer;
-  transition: background-color .2s ease;
+  border-radius: var(--r-card); border: 1px solid rgba(var(--c), .25);
+  background-color: var(--surface);
+  background-image: linear-gradient(160deg, rgba(var(--c), .12), transparent 70%);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
 }
-.qrow + .qrow{ border-top: 1px solid var(--border); }
-.qrow:hover{ background-color: rgba(var(--c), .08); }
+.qrow:first-child:nth-last-child(4), .qrow:first-child:nth-last-child(4) ~ .qrow{ flex-basis: calc((100% - .7rem) / 2 - 1px); }
+@media (min-width: 700px){ .qrow{ min-height: 150px; } }
+.qrow:hover{ background-color: rgba(var(--c), .08); border-color: rgba(var(--c), .6); transform: translateY(-2px); }
 .qrow:focus-visible{ outline: 2px solid #fff; outline-offset: -2px; }
 .qrow .icon-wrap{
   flex: none; color: rgb(var(--c)); width: 40px; height: 40px; border-radius: 13px;
@@ -1480,12 +1482,10 @@ html[data-lang="en"] .donate #dgoal::before{ content:"of"; font-family:'Inter','
   border: 1px solid rgba(var(--c), .28);
 }
 .qrow .icon-wrap svg{ width: 20px; height: 20px; }
-.qrow .label{ flex: 1; min-width: 0; font-size: .98rem; font-weight: 600; }
-.qrow .chip{ flex: none; }
-.qrow .qgo{ flex: none; width: 18px; height: 18px; color: var(--muted); transition: transform .2s ease, color .2s ease; }
-html[dir="ltr"] .qrow .qgo{ transform: scaleX(-1); }
-.qrow:hover .qgo{ color: var(--text); transform: translateX(-3px); }
-html[dir="ltr"] .qrow:hover .qgo{ transform: scaleX(-1) translateX(-3px); }
+.qrow .label{ flex: none; max-width: 100%; font-size: .9rem; font-weight: 600; }
+.qrow .chip{ flex: none; font-size: .68rem; padding: 3px 8px; max-width: 100%; }
+.qrow .chip .num{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.qrow .qgo, .qrow .chip .cp, .qrow .chip .dot{ display:none; }
 
 /* ═══ FX: scroll reveal, idle "everything falls", live-support confetti (compositor-only props) ═══ */
 .fx-rv{ opacity:0; translate:0 46px; scale:.94; rotate:var(--rvr, 0deg); }
@@ -1504,14 +1504,45 @@ html.idle main, html.idle .lang, html.idle .ach-btn{ opacity:1; }
 .fx-confetti{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:90; }
 
 
+/* ═══ more projects ═══ */
+.mine{ grid-column: 1 / -1; display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:.7rem; }
+.mine h2{ grid-column: 1 / -1; font-size:.95rem; margin:.4rem .2rem 0; }
+.mc{
+  display:flex; gap:.75rem; align-items:center; padding:.8rem .85rem; border-radius:18px;
+  text-decoration:none; color:inherit; border:1px solid rgba(var(--c),.25);
+  background: linear-gradient(135deg, rgba(var(--c),.13), rgba(var(--c),.03));
+  transition: transform .25s ease, border-color .25s ease;
+}
+.mc:hover{ transform: translateY(-2px); border-color: rgba(var(--c),.6); }
+.mc .lg{ width:44px; height:44px; flex:none; border-radius:12px; display:grid; place-items:center; background: rgba(var(--c),.16); color: rgb(var(--c)); }
+.mc .lg img{ display:block; }
+.mc .lg svg{ width:24px; height:24px; }
+.mc .tx{ min-width:0; flex:1; display:flex; flex-direction:column; gap:.15rem; }
+.mc .nm{ display:flex; justify-content:space-between; gap:.5rem; direction:ltr; font: 700 .9rem 'JetBrains Mono', monospace; }
+.mc .nm i{ white-space:nowrap; font-style:normal; font-weight:500; font-size:.75rem; color: var(--muted); }
+.mc .nm i b{ font-weight:500; }
+.mc .nm i[hidden]{ display:none; }
+.mc .ds{ font-size:.76rem; line-height:1.6; color:#b9c1cc; }
+
+/* ═══ lite mode ═══ */
+/* lite mode: no glass blur, every looping animation plays once */
+html.lite *, html.lite *::before, html.lite *::after{
+  animation-iteration-count: 1 !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.lang .lite-btn{ display:inline-flex; align-items:center; gap:4px; margin-inline-start:2px; border-inline-start:1px solid var(--border); border-radius:0 999px 999px 0; font-family:'Vazirmatn','JetBrains Mono',sans-serif; letter-spacing:0; }
+.lang .lite-btn svg{ width:12px; height:12px; }
+
 /* ═══ parts switched off in site.config.js ═══ */
 .off-donate #donate, .off-donateButton .dbtn.main, .off-cryptoButton .dbtn.crypto,
-.off-videos #video, .off-posts #posts, .off-project #project, .off-tip #tipcard,
+.off-videos #video, .off-posts #posts, .off-project #project, .off-projects #projects, .off-tip #tipcard,
 .off-guestbook #btnGuestbook, .off-map #wmap, .off-snake #snChamp, .off-terminal #termOpen,
-.off-achievements #achBtn, .off-visitorCard #cardOpen, .off-qr #qrOpen, .off-lang .lang, .off-credit .credit,
+.off-achievements #achBtn, .off-visitorCard #cardOpen, .off-qr #qrOpen, .off-lang [data-set-lang], .off-lite .lite-btn, .off-lang.off-lite .lang, .off-credit .credit,
 .off-telegram [data-tile="telegram"], .off-youtube [data-tile="youtube"],
 .off-instagram [data-tile="instagram"], .off-github [data-tile="github"]{ display: none !important; }
 .quick:not(:has(> .qrow:not(#btnGuestbook))):is(.off-guestbook .quick){ display: none; }
+
+.off-lang .lang .lite-btn{ margin-inline-start:0; border-inline-start:0; border-radius:999px; }
 
 .credit{ display:inline-block; margin-top:.5rem; font-size:.72rem; color:var(--muted); text-decoration:none; opacity:.75; }
 .credit:hover{ opacity:1; text-decoration:underline; }
@@ -1524,3 +1555,41 @@ html.idle main, html.idle .lang, html.idle .ach-btn{ opacity:1; }
   .tiles-2 .tile.social{ grid-column: span 2; }
 }
 .off-donateButton .donate .dbtns, .off-cryptoButton .donate .dbtns{ grid-template-columns: 1fr; }
+
+/* Christmas theme: on from Dec 15 to Jan 5 (or ?xmas), scoped to html.xmas */
+html.xmas{ --bg:#090c0d; --accent-1:#e8434a; --accent-2:#2fbf71; --border:rgba(255,235,210,.13); --surface:rgba(255,240,225,.05); }
+html.xmas #xmas-lights{ position:absolute; top:0; left:0; right:0; height:34px; z-index:0; pointer-events:none; overflow-x:clip; }
+html.xmas #xmas-lights .wire{ position:absolute; top:-14px; left:-2%; width:104%; height:30px; border-bottom:2px solid #1d2a22; border-radius:50%; }
+html.xmas #xmas-lights i{ position:absolute; width:10px; height:15px; border-radius:50% 50% 55% 55%; transform-origin:50% 0; animation:xmTw 2.4s ease-in-out infinite; }
+html.xmas #xmas-lights i::before{ content:""; position:absolute; left:2px; top:-4px; width:6px; height:5px; background:#1d2a22; border-radius:2px; }
+@keyframes xmTw{ 0%,100%{ opacity:1; filter:brightness(1.25); } 50%{ opacity:.45; filter:brightness(.7); } }
+@keyframes xmSway{ 50%{ transform:rotate(2deg); } }
+@keyframes xmSwing{ 0%,100%{ transform:rotate(-5deg); } 50%{ transform:rotate(5deg); } }
+#xmas-snow{ position:fixed; inset:0; z-index:0; pointer-events:none; width:100%; height:100%; }
+/* the snowy ground is the end of the page, so it never covers a button */
+#xmas-scene{ position:relative; z-index:0; height:130px; overflow:hidden; pointer-events:none; }
+#xmas-scene .hill{ position:absolute; left:0; right:0; bottom:0; height:64px; background-size:100% 100%; }
+.xm-tree{ position:absolute; bottom:30px; font-size:74px; line-height:1; animation:xmSway 5s ease-in-out infinite; transform-origin:50% 100%; }
+.xm-gift{ position:absolute; bottom:46px; left:104px; font-size:38px; line-height:1; }
+/* snow lying on the cards; drawn per card width in the script */
+.xm-cap{ position:absolute; top:-1px; left:-1px; right:-1px; height:34px; z-index:2; pointer-events:none; background-repeat:no-repeat; filter:drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+html.xmas .qrow, html.xmas .mc{ position:relative; }
+.qrow .xm-cap, .mc .xm-cap{ border-radius:inherit; border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.mc .xm-cap{ height:21px; }
+@media (max-width:699px){ .qrow .xm-cap{ height:17px; } }
+.xm-orn{ position:absolute; top:0; z-index:0; pointer-events:none; width:2px; background:rgba(255,235,210,.45); transform-origin:50% 0; animation:xmSwing 3.4s ease-in-out infinite; }
+.xm-orn b{ position:absolute; left:50%; bottom:-24px; width:26px; height:26px; margin-left:-13px; border-radius:50%; box-shadow:0 0 16px 2px currentColor, inset -5px -6px 8px rgba(0,0,0,.35), inset 4px 4px 6px rgba(255,255,255,.55); }
+.xm-orn b::before{ content:""; position:absolute; left:8px; top:-6px; width:10px; height:7px; background:#d9b54a; border-radius:2px; }
+.xm-sp{ position:fixed; z-index:0; pointer-events:none; color:#ffe9a8; animation:xmTw 1.8s ease-in-out infinite; text-shadow:0 0 8px #ffd66b; }
+.mark-wrap .xm-hat{ position:absolute; z-index:3; width:58%; height:auto; left:38%; top:-27%; transform:rotate(14deg); pointer-events:none; animation:none; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+html.xmas .profile h1{ align-self:center; text-align:center; }
+html.xmas .tile:nth-child(odd){ border-color:rgba(232,67,74,.45) !important; }
+html.xmas .tile:nth-child(even){ border-color:rgba(47,191,113,.45) !important; }
+html.xmas .profile h1{ background:linear-gradient(90deg,#ff5a5f,#fff 50%,#3ddc8a); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+#xmas-greet{ position:fixed; bottom:14px; left:50%; transform:translateX(-50%); z-index:6; padding:.35rem .9rem; border-radius:999px; font-size:.95rem; color:#ffe9d6; pointer-events:none;
+  background:linear-gradient(90deg,rgba(150,25,35,.9),rgba(20,90,50,.9)); border:1px solid #ffd98a; box-shadow:0 0 18px rgba(232,67,74,.45); transition:opacity 1s; }
+html.lite #xmas-snow, html.lite .xm-sp, html.lite .xm-orn, html.lite #xmas-greet{ display:none; }
+html.lite .xm-tree, html.lite #xmas-lights i{ animation:none; }
+@media (max-width:999px){ .xm-orn.far{ display:none; } }
+@media (max-width:640px){ .xm-tree{ font-size:56px; } .xm-gift{ left:78px; font-size:30px; } }
+@media (prefers-reduced-motion: reduce){ #xmas-snow{ display:none; } .xm-tree, .xm-orn, .xm-sp, html.xmas #xmas-lights i{ animation:none; } }

@@ -41,6 +41,8 @@
     } catch (e) {}
     var d = document.documentElement;
     d.lang = lang; d.dir = lang === 'fa' ? 'rtl' : 'ltr'; d.setAttribute('data-lang', lang);
+    try { if ({{liteAllowed}} && localStorage.getItem('lite') === '1') d.classList.add('lite'); } catch (e) {}
+    window.LZ_LITE = function(){ return d.classList.contains('lite'); };
   })();
 </script>
 <script>
@@ -71,6 +73,7 @@
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-set-lang="fa" aria-pressed="true">FA</button>
     <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    <button type="button" class="lite-btn" id="liteBtn" aria-pressed="false" title="Lite mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span data-i18n="liteBtn">Lite</span></button>
   </div>
 
   <main>
@@ -183,7 +186,7 @@
           </svg>
         </span>
         <span class="label" data-i18n="instagram">Instagram</span>
-        {{instagramChip}}
+        <span class="chip loading" data-stat="instagram" data-unit-key="followers"><span class="dot"></span><b class="num">@{{instagram}}</b><span class="unit"></span></span>
       </a>
 
       <a class="tile social" style="--c:90,209,201;--d:.42s" href="/go/github" target="_blank" rel="noopener" data-tile="github">
@@ -237,17 +240,6 @@
         <div class="plist" id="plist"></div>
       </section>
 
-      <section class="posts tipcard" id="tipcard" style="--c:90,209,201;--d:.64s" aria-label="Linux tip">
-        <span class="edge"></span>
-        <div class="tip-top">
-          <span class="clabel"><i class="cpulse"></i><span data-i18n="tipTitle">Linux tip of the day</span></span>
-          <span class="wstat" id="tipNum"></span>
-        </div>
-        <div class="tip-cmd"><span class="pr">$</span><code id="tipCmd"></code><button type="button" class="act" id="tipCopy"><span data-i18n="tipCopy">Copy</span></button></div>
-        <div class="tip-desc" id="tipDesc" dir="auto"></div>
-        <div class="tip-actions"><button type="button" class="act" id="tipNext"><span data-i18n="tipNext">Next tip</span></button></div>
-      </section>
-
       <a class="project" id="project" style="--c:90,209,201;--d:.68s" href="/go/project" target="_blank" rel="noopener" hidden>
         <span class="edge"></span>
         <span class="ptop2">
@@ -271,6 +263,22 @@
           </span>
         </span>
       </a>
+
+      <section class="mine" id="projects" aria-label="Projects">
+        <h2 data-i18n="mineTitle">More of my projects</h2>
+        {{projects}}
+      </section>
+
+      <section class="posts tipcard" id="tipcard" style="--c:90,209,201;--d:.64s" aria-label="Linux tip">
+        <span class="edge"></span>
+        <div class="tip-top">
+          <span class="clabel"><i class="cpulse"></i><span data-i18n="tipTitle">Linux tip of the day</span></span>
+          <span class="wstat" id="tipNum"></span>
+        </div>
+        <div class="tip-cmd"><span class="pr">$</span><code id="tipCmd"></code><button type="button" class="act" id="tipCopy"><span data-i18n="tipCopy">Copy</span></button></div>
+        <div class="tip-desc" id="tipDesc" dir="auto"></div>
+        <div class="tip-actions"><button type="button" class="act" id="tipNext"><span data-i18n="tipNext">Next tip</span></button></div>
+      </section>
 
       <section class="quick" style="--d:.68s" aria-label="More">
         {{extraLinks}}
@@ -378,5 +386,6 @@
   <script src="/tips.js"></script>
   <script src="/world-map.js"></script>
   <script src="/app.js"></script>
+  <script src="/xmas.js"></script>
 </body>
 </html>
