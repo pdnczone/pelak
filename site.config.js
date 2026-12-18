@@ -47,6 +47,13 @@ export default {
     { id: "email", label: { fa: "ایمیل", en: "Email" }, url: "mailto:hello@example.com", icon: "mail", color: "74,222,128", handle: "hello@example.com" }
   ],
 
+  // ── More projects ── a list of cards under the featured project; [] hides it
+  // repo : one of your GitHub repositories (its stars are fetched), or use url for any other link
+  // desc : { fa, en }
+  // logo : a picture you put in the public folder ("/my-logo.png"), or use icon (same names as above)
+  // Example: { name: "my-tool", repo: "my-tool", desc: { fa: "یک ابزار کوچک", en: "A small tool" }, icon: "code", color: "90,209,201" }
+  projects: [],
+
   // ── Donation card ──
   donate: {
     enabled: false,
@@ -55,7 +62,8 @@ export default {
     goal: 10000000, //            goal amount
     currency: { fa: "تومان", en: "Toman" },
     button: { label: { fa: "حمایت", en: "Donate" }, url: "https://example.com/donate" }, // url "" hides the button
-    crypto: { label: { fa: "کریپتو ⚡", en: "Crypto ⚡" }, url: "" }
+    crypto: { label: { fa: "کریپتو ⚡", en: "Crypto ⚡" }, url: "" },
+    reymitPage: "" //             NAME in reymit.ir/NAME: top supporters of the current goal only; "" = of all time
   },
 
   // ── Turn parts of the page on / off ──
@@ -63,6 +71,7 @@ export default {
     videos: true, //        latest YouTube videos
     posts: true, //         latest Telegram channel posts
     project: true, //       featured GitHub project
+    projects: true, //      "more projects" list
     tip: true, //           Linux tip of the day (edit the tips in public/tips.js)
     guestbook: true,
     map: true, //           visitors globe
@@ -70,7 +79,10 @@ export default {
     terminal: true,
     achievements: true,
     visitorCard: true,
-    qr: true
+    qr: true,
+    lite: true, //          button that turns the effects off (for slow phones)
+    xmas: true, //          Christmas theme from Dec 15 to Jan 5 (preview any day: add ?xmas to the address)
+    clickStats: true //     count clicks on buttons inside the page (no personal data), shown in /stats and the bot
   },
 
   // ── Look ──

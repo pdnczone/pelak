@@ -16,8 +16,9 @@
 
 ## What you get
 
-- Social tiles with live numbers: Telegram members, YouTube subscribers, GitHub stars
-- Latest YouTube videos, latest Telegram posts and a featured GitHub project
+- Social tiles with live numbers: Telegram members, YouTube subscribers, Instagram followers, GitHub stars
+- Latest YouTube videos, latest Telegram posts, a featured GitHub project and a list of your other projects
+- Lite mode for slow phones, and a Christmas theme from Dec 15 to Jan 5
 - As many extra links as you want, each with a short address (`your-site.com/website`) and a click counter
 - Visitors globe, guestbook, terminal, Snake with a leaderboard, achievements, visitor card, QR code
 - Optional donation card with a goal and top supporters (Reymit, NOWPayments, manual)
@@ -94,6 +95,7 @@ Set them in the Cloudflare dashboard (worker → **Settings** → **Variables an
 |---|---|
 | `STATS_PASSWORD` | 10 characters or more. Opens the private pages `/stats` and `/admin/guestbook` (any username) |
 | `YOUTUBE_API_KEY` | Exact subscriber count, likes and comments. Without it the public page is read |
+| `INSTAGRAM_TOKEN` | Live Instagram follower count (professional account, long-lived token of the Instagram API). Without it, set the number in the bot: ⚙️ settings → 📸 |
 | `GITHUB_TOKEN` | Higher GitHub limit. A token with no permissions is enough |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Bot token from [@BotFather](https://t.me/BotFather) and your own numeric id |
 | `REYMIT_GOAL_URL`, `REYMIT_TOP_URL`, `REYMIT_LAST_URL` | Your Reymit overlay links |

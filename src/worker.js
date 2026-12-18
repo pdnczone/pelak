@@ -34,6 +34,11 @@ if (CRYPTO_URL) LINKS.crypto = CRYPTO_URL;
 for (const l of EXTRA_LINKS) LINKS[l.id] = l.url;
 var ALIASES = { tg: "telegram", yt: "youtube", ig: "instagram", insta: "instagram", gh: "github", support: "donate", coffee: "donate", usdt: "crypto", nowpayments: "crypto" };
 for (const l of EXTRA_LINKS) delete ALIASES[l.id];
+// "More projects" list: a GitHub repository name or any link
+var PROJECTS = (SITE.projects || []).map((p) => p && Object.assign({}, p, { url: p.url || (p.repo && GITHUB_USER ? "https://github.com/" + GITHUB_USER + "/" + p.repo : "") })).filter((p) => p && /^https?:/i.test(p.url));
+var PROJECT_REPOS = GITHUB_USER ? PROJECTS.filter((p) => p.repo).map((p) => String(p.repo)) : [];
+// Your public Reymit page (reymit.ir/NAME); with it the top supporters are those of the current goal
+var REYMIT_PAGE = /^[\w.-]+$/.test(DONATE.reymitPage || "") ? DONATE.reymitPage : "";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 var worker_default = {
   async scheduled(event, env, ctx) {
@@ -69,7 +74,8 @@ var worker_default = {
     if (path === "/api/boot") return handleBoot(request, env, ctx);
     if (path === "/api/me") return handleMe(request, env);
     if (path === "/api/geo") return handleGeo(env);
-    if (path === "/api/snake" || path === "/api/snake/start") return handleSnake(request, env, ctx, url);
+    if (path === "/api/click" && request.method === "POST") return handleClickBeacon(request, env, ctx);
+    if (path === "/api/snake" || path === "/api/snake/start" || path === "/api/snake/finish") return handleSnake(request, env, ctx, url);
     if (path === "/api/stats") return handleStats(request, env, ctx);
     if (path.startsWith("/go/")) return handleGo(request, url, env, ctx);
     if (path === "/stats") return handleStatsPage(request, env);
@@ -142,11 +148,19 @@ var GO_ARROW = '<svg class="qgo" viewBox="0 0 24 24" fill="none" stroke="current
 function extraLinksHtml(lang) {
   return EXTRA_LINKS.map((l) => '<a class="qrow" style="--c:' + (/^[\d, ]+$/.test(l.color || "") ? l.color : "139,92,246") + '" href="' + (/^http/i.test(l.url) ? "/go/" + l.id : escHtml(l.url)) + '" target="_blank" rel="noopener"><span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (Object.prototype.hasOwnProperty.call(ICONS, l.icon) ? ICONS[l.icon] : ICONS.globe) + '</svg></span><span class="label" data-i18n="link_' + l.id + '">' + escHtml(tr(l.label, lang) || l.id) + "</span>" + (l.handle ? copyChip(l.handle) : GO_ARROW) + "</a>").join("\n        ");
 }
+function projectsHtml(lang) {
+  return PROJECTS.map((p, i) => {
+    const color = /^[\d, ]+$/.test(p.color || "") ? p.color : "90,209,201";
+    const logo = /^(\/(?!\/)|https:)/.test(p.logo || "") ? '<img src="' + escHtml(p.logo) + '" alt="" width="30" height="30" loading="lazy" decoding="async" />' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (Object.prototype.hasOwnProperty.call(ICONS, p.icon) ? ICONS[p.icon] : ICONS.code) + "</svg>";
+    const stars = p.repo && GITHUB_USER ? '<i data-repo="' + escHtml(p.repo) + '" hidden>★ <b></b></i>' : "";
+    return '<a class="mc" style="--c:' + color + '" href="' + escHtml(p.url) + '" target="_blank" rel="noopener"><span class="lg">' + logo + '</span><span class="tx"><span class="nm"><span>' + escHtml(p.name || p.repo || shortUrl(p.url)) + "</span>" + stars + '</span><span class="ds" data-i18n="project_' + i + '">' + escHtml(tr(p.desc, lang)) + "</span></span></a>";
+  }).join("\n        ");
+}
 // Names of the parts that are off; the page hides them with CSS (.off-<name>)
 function offParts() {
   const sec = SITE.sections || {};
   const off = Object.keys(sec).filter((k) => sec[k] === false && /^\w+$/.test(k));
-  const need = { videos: YOUTUBE_HANDLE, posts: TELEGRAM_CHANNEL, project: GITHUB_FEATURED, donate: DONATE_ON, donateButton: DONATE_URL, cryptoButton: CRYPTO_URL, telegram: TELEGRAM_CHANNEL, youtube: YOUTUBE_HANDLE, instagram: SOCIAL.instagram, github: GITHUB_USER, lang: LANGS.length > 1, credit: SITE.showCredit !== false };
+  const need = { videos: YOUTUBE_HANDLE, posts: TELEGRAM_CHANNEL, project: GITHUB_FEATURED, projects: PROJECTS.length, donate: DONATE_ON, donateButton: DONATE_URL, cryptoButton: CRYPTO_URL, telegram: TELEGRAM_CHANNEL, youtube: YOUTUBE_HANDLE, instagram: SOCIAL.instagram, github: GITHUB_USER, lang: LANGS.length > 1, credit: SITE.showCredit !== false };
   for (const k of Object.keys(need)) if (!need[k] && off.indexOf(k) === -1) off.push(k);
   return off;
 }
@@ -175,6 +189,9 @@ function clientSite() {
       donateCrypto: DONATE.crypto ? tr(DONATE.crypto.label, l) : ""
     };
     for (const x of EXTRA_LINKS) text[l]["link_" + x.id] = tr(x.label, l) || x.id;
+    PROJECTS.forEach((p, i) => {
+      text[l]["project_" + i] = tr(p.desc, l);
+    });
   }
   const ids = ["telegram", "youtube", "instagram", "github"].filter((k) => LINKS[k]).concat(EXTRA_LINKS.map((l) => l.id));
   return {
@@ -185,6 +202,7 @@ function clientSite() {
     off: offParts(),
     links: ids.map((id) => ({ id, handle: handleOf(id), host: shortUrl(LINKS[id]) })),
     accent: SITE.theme && SITE.theme.accent || null,
+    github: GITHUB_USER,
     hub: SITE.hubCountry || "DE",
     hubLabel: SITE.hubLabel || "HQ",
     user: SITE.terminalUser || "guest",
@@ -213,13 +231,15 @@ function renderHome(origin, lang, qr) {
     telegram: escHtml(TELEGRAM_CHANNEL),
     youtube: escHtml(YOUTUBE_HANDLE),
     github: escHtml(GITHUB_USER),
-    instagramChip: copyChip("@" + (SOCIAL.instagram || "")),
+    instagram: escHtml(SOCIAL.instagram || ""),
+    liteAllowed: String(SEC.lite !== false),
     donateTitle: escHtml(tr(DONATE.title, lang)),
     goalName: escHtml(tr(DONATE.goalName, lang) || tr(DONATE.title, lang)),
     currency: escHtml(tr(DONATE.currency, lang)),
     donateButton: escHtml(DONATE.button ? tr(DONATE.button.label, lang) : ""),
     cryptoButton: escHtml(DONATE.crypto ? tr(DONATE.crypto.label, lang) : ""),
     extraLinks: extraLinksHtml(lang),
+    projects: projectsHtml(lang),
     jsonLd: scriptJson(jsonLd),
     site: scriptJson(clientSite()),
     qr
@@ -799,7 +819,11 @@ function clickWindow(now) {
 }
 function trackClick(env, ctx, ids) {
   if (!env.STATS_KV) return;
-  for (const id of [].concat(ids)) clickPending[id] = (clickPending[id] || 0) + 1;
+  if (ids && typeof ids === "object" && !Array.isArray(ids)) {
+    for (const id in ids) clickPending[id] = (clickPending[id] || 0) + ids[id];
+  } else {
+    for (const id of [].concat(ids)) clickPending[id] = (clickPending[id] || 0) + 1;
+  }
   const now = Date.now();
   const wait = Math.max(0, clickLastFlush + clickWindow(now) - now);
   if (wait === 0) {
@@ -837,6 +861,7 @@ async function flushClicks(env) {
     for (const key in snap) {
       let k = key;
       if (k.startsWith("s:") && !(k in data.total) && sourceKeys() >= 80) k = "s:Other";
+      if (k.startsWith("k:") && !(k in data.total) && Object.keys(data.total).filter((x) => x.startsWith("k:")).length >= 120) k = "k:other";
       data.total[k] = (data.total[k] || 0) + snap[key];
       data.days[day][k] = (data.days[day][k] || 0) + snap[key];
     }
@@ -850,6 +875,29 @@ async function flushClicks(env) {
   } finally {
     clickFlushing = false;
   }
+}
+// Clicks on buttons inside the page, sent by app.js in one batch when the visitor leaves
+async function handleClickBeacon(request, env, ctx) {
+  if (SEC.clickStats === false || isBot(request) || hitLimit(request, "beacon", 20, 6e4)) return new Response(null, { status: 204 });
+  let body = null;
+  try {
+    const txt = await request.text();
+    if (txt.length <= 4e3) body = JSON.parse(txt);
+  } catch (e) {
+  }
+  const out = {};
+  let n = 0;
+  if (body && typeof body === "object" && !Array.isArray(body)) {
+    for (const key of Object.keys(body)) {
+      if (n >= 40) break;
+      const v = Math.min(50, Math.floor(Number(body[key])));
+      if (!/^[A-Za-z0-9:_.-]{1,40}$/.test(key) || !(v > 0)) continue;
+      out["k:" + key] = v;
+      n++;
+    }
+  }
+  if (n) trackClick(env, ctx, out);
+  return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
 }
 function handleGo(request, url, env, ctx) {
   let name = url.pathname.slice(4).replace(/\/+$/, "").toLowerCase();
@@ -898,6 +946,13 @@ var STAT_LABELS = [["page", "Page views"]].concat(
   [["project", "Featured project"], ["video", "Videos"], ["post", "Telegram posts"]],
   DONATE_ON ? [["donate", "Support"], ["crypto", "Crypto support"]] : []
 );
+var CLICK_LABELS = {
+  termOpen: "Terminal", qrOpen: "QR code", copyLink: "Copy link", cardOpen: "Visitor card", liteBtn: "Lite mode",
+  "lang-fa": "Persian", "lang-en": "English", achBtn: "Achievements", btnGuestbook: "Guestbook",
+  tipCopy: "Copy tip", tipNext: "Next tip", snChamp: "Snake", snAgain: "Snake again",
+  "map-globe": "Map: globe", "map-flat": "Map: flat", other: "Other"
+};
+var clickLabel = (k) => Object.prototype.hasOwnProperty.call(CLICK_LABELS, k) ? CLICK_LABELS[k] : k.indexOf("gh:") === 0 ? "Project " + k.slice(3) : k;
 function escHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -937,7 +992,7 @@ function renderStatsHtml(total, days) {
       (r) => '<tr><td class="bar" style="--p:' + Math.round(r.all / grand * 100) + '%">' + escHtml(r.name) + "</td><td>" + r.all + "</td><td>" + r.d30 + "</td></tr>"
     ).join("");
   };
-  const breakdown = "<h2>Traffic sources</h2><table><thead><tr><th></th><th>Total</th><th>30 days</th></tr></thead><tbody>" + topRows("s:", (n) => n) + "</tbody></table><h2>Countries</h2><table><thead><tr><th></th><th>Total</th><th>30 days</th></tr></thead><tbody>" + topRows("c:", countryLabel) + "</tbody></table>";
+  const breakdown = "<h2>Traffic sources</h2><table><thead><tr><th></th><th>Total</th><th>30 days</th></tr></thead><tbody>" + topRows("s:", (n) => n) + "</tbody></table><h2>Countries</h2><table><thead><tr><th></th><th>Total</th><th>30 days</th></tr></thead><tbody>" + topRows("c:", countryLabel) + "</tbody></table>" + (SEC.clickStats === false ? "" : "<h2>Clicks inside the page</h2><table><thead><tr><th></th><th>Total</th><th>30 days</th></tr></thead><tbody>" + topRows("k:", clickLabel) + "</tbody></table>");
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' + escHtml(SITE.name) + ' · stats</title><style>body{margin:0;background:#07090d;color:#f2f4f7;font:15px/1.6 system-ui,sans-serif;padding:24px}main{max-width:640px;margin:0 auto}h1{font-size:1.3rem;margin:0 0 4px}p{color:#8d97a3;margin:0 0 20px;font-size:.85rem}table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden}th,td{padding:10px 14px;text-align:right;border-bottom:1px solid rgba(255,255,255,.07)}th:first-child,td:first-child{text-align:left}th{color:#8d97a3;font-weight:500;font-size:.8rem}tr:last-child td{border-bottom:0}td:not(:first-child){font-variant-numeric:tabular-nums;font-weight:600}.chart{display:flex;gap:6px;align-items:flex-end;height:140px;margin:22px 0 6px;padding:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px}.day{flex:1;height:100%;display:flex;align-items:flex-end;gap:2px;position:relative}.b{flex:1;border-radius:3px 3px 0 0;min-height:2px}.v{background:#8b5cf6}.c{background:#2f8bff}.day span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:.6rem;color:#8d97a3}.legend{font-size:.8rem;color:#8d97a3;margin-top:26px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 12px}h2{font-size:.95rem;margin:30px 0 10px;color:#c9d1db}.empty{text-align:center!important;color:#8d97a3;font-weight:400!important}td.bar{background:linear-gradient(90deg,rgba(139,92,246,.28) var(--p),transparent var(--p))}</style></head><body><main><h1>' + escHtml(SITE.name) + ' · stats</h1><p>Private. Counts are batched and approximate; bots are excluded. No IP addresses or cookies are stored, only aggregate counters.</p><table><thead><tr><th></th><th>Total</th><th>7 days</th><th>30 days</th></tr></thead><tbody>' + rows + '</tbody></table><div class="chart">' + bars + '</div><div class="legend"><i style="background:#8b5cf6"></i>Page views<i style="background:#2f8bff"></i>Link clicks (last 14 days)</div>' + breakdown + "</main></body></html>";
 }
 async function handleStatsPage(request, env) {
@@ -1057,6 +1112,54 @@ async function hmacSha256Hex(secret, msg) {
 function plainJson(obj, status) {
   return new Response(JSON.stringify(obj), { status: status || 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
+// Replays a game from its food seed and turns (tick * 4 + direction). Any change to the
+// movement, speed or food code in app.js must be made here too.
+function snakeReplay(seed, moves) {
+  let a = seed | 0;
+  const rnd = () => {
+    a = a + 1831565813 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  const occ = new Uint8Array(400), body = [206, 207, 208];
+  for (const c of body) occ[c] = 1;
+  const food = () => {
+    let c;
+    do {
+      const x2 = Math.floor(rnd() * 20), y2 = Math.floor(rnd() * 20);
+      c = y2 * 20 + x2;
+    } while (occ[c]);
+    return c;
+  };
+  let tail = 0, x = 8, y = 10, dir = 0, score = 0, speed = 140, ms = 0, m = 0, f = food();
+  for (let tick = 0; tick < 5e4; tick++) {
+    ms += speed;
+    if (m < moves.length && Math.floor(moves[m] / 4) === tick) {
+      const next = moves[m] % 4;
+      if (!Number.isInteger(moves[m]) || (next - dir + 4) % 2 !== 1) return null;
+      dir = next;
+      m++;
+    }
+    x += [1, 0, -1, 0][dir];
+    y += [0, 1, 0, -1][dir];
+    const c = y * 20 + x;
+    if (x < 0 || y < 0 || x >= 20 || y >= 20 || occ[c] && c !== body[tail]) return m === moves.length ? { score, ms } : null;
+    if (c === f) {
+      score++;
+      speed = Math.max(65, 140 - score * 3);
+      body.push(c);
+      occ[c] = 1;
+      if (body.length - tail >= 400) return { score, ms };
+      f = food();
+    } else {
+      occ[body[tail++]] = 0;
+      body.push(c);
+      occ[c] = 1;
+    }
+  }
+  return null;
+}
 async function loadSnake(env) {
   let rec = null;
   if (env.STATS_KV) {
@@ -1074,14 +1177,15 @@ var snakePublic = (rec) => rec.board.slice(0, 10).map((e) => ({ name: e.name, sc
 async function handleSnake(request, env, ctx, url) {
   if (url.pathname === "/api/snake/start") {
     if (request.method !== "POST") return plainJson({ error: "POST only" }, 405);
-    if (hitLimit(request, "snstart", 20, 6e5)) return tooMany();
+    if (hitLimit(request, "snstart", 60, 6e5)) return tooMany();
     const ts = Date.now(), rnd = Math.random().toString(36).slice(2, 10);
     const sig = (await hmacSha256Hex(await snakeSecret(env), ts + "." + rnd)).slice(0, 24);
     return plainJson({ sid: ts + "." + rnd + "." + sig });
   }
   if (request.method === "GET") return plainJson(await memo("snake", 2e4, async () => ({ board: snakePublic(await loadSnake(env)) })));
   if (request.method !== "POST") return plainJson({ error: "method not allowed" }, 405);
-  if (hitLimit(request, "snpost", 10, 6e5)) return tooMany();
+  const finish = url.pathname === "/api/snake/finish";
+  if (hitLimit(request, finish ? "snfinish" : "snpost", finish ? 60 : 10, 6e5)) return tooMany();
   if (!env.STATS_KV) return plainJson({ error: "KV not configured" }, 500);
   let body;
   try {
@@ -1095,10 +1199,23 @@ async function handleSnake(request, env, ctx, url) {
   const expected = (await hmacSha256Hex(await snakeSecret(env), parts[0] + "." + parts[1])).slice(0, 24);
   if (!safeEqual(parts[2], expected)) return plainJson({ error: "bad session" }, 403);
   const started = parseInt(parts[0], 10), now = Date.now();
-  const score = Math.floor(Number(body.score));
-  if (!(score >= 1 && score <= 400)) return plainJson({ error: "bad score" }, 400);
   if (!(now - started < 40 * 60 * 1e3)) return plainJson({ error: "session expired" }, 400);
-  if (now - started < 1500 + score * 300) return plainJson({ error: "too fast" }, 400);
+  const sign = async (v) => (await hmacSha256Hex(await snakeSecret(env), "end|" + sid + "|" + v)).slice(0, 24);
+  if (finish) {
+    // Sent the moment the game ends, so the time a game took can be checked on both sides.
+    const moves = body.moves;
+    if (!Array.isArray(moves) || moves.length > 2e4) return plainJson({ error: "bad game" }, 400);
+    const game = snakeReplay(parseInt(parts[2].slice(0, 8), 16), moves);
+    if (!game || !(game.score >= 1)) return plainJson({ error: "bad game" }, 400);
+    const elapsed = now - started;
+    if (elapsed < game.ms - 500) return plainJson({ error: "too fast" }, 400);
+    if (elapsed > game.ms * 1.35 + 45e3) return plainJson({ error: "game took too long" }, 400);
+    const v = game.score + "." + Math.round(elapsed / 1e3);
+    return plainJson({ ok: true, score: game.score, proof: v + "." + await sign(v) });
+  }
+  const proof = String(body.proof || "").split(".");
+  if (proof.length !== 3 || !safeEqual(proof[2], await sign(proof[0] + "." + proof[1]))) return plainJson({ error: "reload the page and play again" }, 403);
+  const score = parseInt(proof[0], 10), sec = parseInt(proof[1], 10);
   const name = String(body.name || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 16) || "Anonymous";
   const rec = await loadSnake(env);
   if (rec.ids.indexOf(sid) !== -1) return plainJson({ error: "already submitted" }, 409);
@@ -1109,17 +1226,18 @@ async function handleSnake(request, env, ctx, url) {
   if (ex) {
     if (score > ex.score) {
       ex.score = score;
+      ex.sec = sec;
       ex.ts = now;
       ex.name = name;
     }
-  } else rec.board.push({ name, score, ts: now });
+  } else rec.board.push({ name, score, sec, ts: now });
   rec.board.sort((a, b) => b.score - a.score || a.ts - b.ts);
   rec.board = rec.board.slice(0, 20);
   await env.STATS_KV.put(SNAKE_KEY, JSON.stringify(rec));
   memoStore.delete("snake");
   const rank = rec.board.findIndex((e) => e.name.toLowerCase() === lower) + 1;
   if (rank === 1 && score > prevTop) {
-    notifyTelegram(env, ctx, "🐍 <b>رکورد جدید Snake!</b>\n👤 " + tgEscape(name) + " — <b>" + score + "</b>");
+    notifyTelegram(env, ctx, "🐍 <b>رکورد جدید Snake!</b>\n👤 " + tgEscape(name) + " — <b>" + score + "</b>\n⏱ " + sec + " s");
   }
   return plainJson({ ok: true, rank, board: snakePublic(rec) });
 }
@@ -1212,6 +1330,11 @@ async function tgViewToday(env) {
   t += "🔗 کلیک روی لینک‌ها: <b>" + tgN(clicksOn(1)) + "</b>\n";
   const lines = clickKeys.filter((x) => val(today, x[0]) > 0).map((x) => "   \u2022 " + x[1] + ": " + tgN(val(today, x[0])));
   if (lines.length) t += lines.join("\n") + "\n";
+  if (SEC.clickStats !== false) {
+    const inSite = Object.keys(days[today] || {}).filter((k) => k.startsWith("k:")).sort((a, b) => days[today][b] - days[today][a]);
+    t += "🖱 کلیک داخل صفحه: <b>" + tgN(inSite.reduce((a, k) => a + days[today][k], 0)) + "</b>\n";
+    if (inSite.length) t += inSite.slice(0, 10).map((k) => "   \u2022 " + tgEscape(clickLabel(k.slice(2))) + ": " + tgN(days[today][k])).join("\n") + "\n";
+  }
   t += "\n🗓 <b>۷ روز اخیر:</b> " + tgN(sum(7, "page")) + " بازدید · " + tgN(clicksOn(7)) + " کلیک";
   t += "\n🗓 <b>۳۰ روز اخیر:</b> " + tgN(sum(30, "page")) + " بازدید · " + tgN(clicksOn(30)) + " کلیک";
   return { text: t, kb: { inline_keyboard: [tgNav("today")] } };
@@ -1306,6 +1429,7 @@ async function tgViewSocial(env, force) {
   let t = "👥 <b>شبکه‌ها</b>" + (force ? " <i>(زنده)</i>" : "") + "\n\n";
   t += "✈️ تلگرام: <b>" + (typeof d.telegram === "number" ? tgN(d.telegram) : "—") + "</b> عضو\n";
   t += "▶️ یوتوب: <b>" + (typeof d.youtube === "number" ? tgN(d.youtube) : "—") + "</b> سابسکرایبر\n";
+  if (SOCIAL.instagram) t += "📸 اینستاگرام: <b>" + (typeof d.instagram === "number" ? tgN(d.instagram) : "—") + "</b> فالوور\n";
   t += "⭐ گیتهاب: <b>" + (typeof d.github === "number" ? tgN(d.github) : "—") + "</b> ستاره\n";
   if (d.repo && d.repo.name) {
     t += "\n📦 <b>" + tgEscape(d.repo.name) + "</b> — " + tgN(d.repo.stars) + " ستاره · " + tgN(d.repo.forks) + " فورک" + (d.repo.language ? " · " + tgEscape(d.repo.language) : "") + "\n";
@@ -1351,7 +1475,7 @@ async function tgViewSnake(env) {
   const medals = ["🥇", "🥈", "🥉"];
   let t = "🐍 <b>رکوردداران Snake</b>\n\n";
   b.forEach((e, i) => {
-    t += (medals[i] || i + 1 + ".") + " " + tgEscape(e.name) + " — <b>" + e.score + "</b>\n";
+    t += (medals[i] || i + 1 + ".") + " " + tgEscape(e.name) + " — <b>" + e.score + "</b>" + (e.sec ? " · ⏱ " + e.sec + "s" : "") + "\n";
   });
   const row = b.slice(0, 5).map((e, i) => tgBtn("🗑 " + (i + 1), "sd:" + e.ts));
   return { text: t, kb: { inline_keyboard: [row, tgNav("snake")] } };
@@ -1496,8 +1620,20 @@ function mergeExtras(data, o) {
       else map[cn] = isCrypto ? { name: cn, amount: byName[k], crypto: true } : { name: cn, amount: byName[k] };
     }
   };
-  put(c.byName, true);
-  put(x.byName, false);
+  if (o.goalDon) {
+    // current goal only: the goal's Reymit donors plus crypto/manual donations since the goal began
+    for (const k of Object.keys(map)) delete map[k];
+    put(o.goalDon.byName, false);
+    const since = (list) => (list || []).filter((it) => it && !it.past && (it.ts || 0) > (hall.goalBaseTs || 0)).reduce((a, it) => {
+      a[it.name] = (a[it.name] || 0) + it.amount;
+      return a;
+    }, {});
+    put(since(c.items), true);
+    put(since(x.items), false);
+  } else {
+    put(c.byName, true);
+    put(x.byName, false);
+  }
   out.top = Object.values(map).sort((a, b) => b.amount - a.amount).slice(0, 3);
   let lastTs = data.lastAt || 0;
   if (c.last && c.last.ts > lastTs) {
@@ -1587,7 +1723,7 @@ async function runCron(env, ctx) {
   if (!getEnv(env, "TELEGRAM_BOT_TOKEN") && !getEnv(env, "REYMIT_GOAL_URL") && !getEnv(env, "REYMIT_TOP_URL") && !getEnv(env, "REYMIT_LAST_URL")) return;
   let res = null;
   try {
-    res = await getDonate(env, ctx, false, 1);
+    res = await getDonate(env, ctx, false, 1, true);
   } catch (e) {
   }
   await cronDonations(env, ctx, res).catch(() => {
@@ -1919,11 +2055,13 @@ async function viewSettings(env) {
   t += cfg.rateMode === "manual" ? "حالت: دستی ✍️" : "حالت: خودکار 🔄" + (rr ? " · " + tgEscape(rr.src) + " · " + Math.round((Date.now() - rr.ts) / 6e4) + " دقیقه پیش" : " · هنوز گرفته نشده");
   t += "\n\n" + on(cfg.backup !== false) + " بکاپ روزانه (۴ صبح تهران)\n" + on(cfg.daily !== false) + " گزارش روزانه (۲۳:۳۰ تهران)\n" + on(cfg.weekly !== false) + " گزارش هفتگی (جمعه)\n" + on(cfg.alerts !== false) + " هشدار قطعی ریمیت\n";
   t += "\n📢 کانال: " + (cfg.channel ? tgEscape(String(cfg.channel)) : "تنظیم نشده") + " · " + ({ off: "خاموش", confirm: "با تأیید", auto: "خودکار" }[cfg.annMode || "off"]);
+  if (SOCIAL.instagram) t += "\n📸 فالوور اینستاگرام (دستی): " + (typeof cfg.igManual === "number" ? tgN(cfg.igManual) : "تنظیم نشده");
   return { text: t, kb: { inline_keyboard: [
     [tgBtn("🔄 نرخ خودکار", "s:ra"), tgBtn("✍️ نرخ دستی", "s:rm"), tgBtn("⟳ همین الان", "s:rr")],
     [tgBtn(on(cfg.daily !== false) + " روزانه", "s:t:daily"), tgBtn(on(cfg.weekly !== false) + " هفتگی", "s:t:weekly"), tgBtn(on(cfg.alerts !== false) + " هشدار", "s:t:alerts")],
     [tgBtn(on(cfg.backup !== false) + " بکاپ روزانه", "s:t:backup"), tgBtn("💾 بکاپ الان", "s:bk"), tgBtn("♻️ بازگردانی", "s:rs")],
     [tgBtn("🌙 گزارش الان", "s:dr"), tgBtn("📢 کانال", "a:ch")],
+    ...SOCIAL.instagram ? [[tgBtn("📸 فالوور اینستاگرام", "s:ig")]] : [],
     tgBack("a:don")
   ] } };
 }
@@ -2032,6 +2170,10 @@ async function adminRoute(env, ctx, data, cq) {
       const v = await viewSettings(env);
       if (!r) v.text = "⚠️ گرفتن نرخ از صرافی‌ها ناموفق بود.\n\n" + v.text;
       return v;
+    }
+    if (P[1] === "ig") {
+      await setPend(env, "ig");
+      return { text: "📸 تعداد فالوورهای اینستاگرام رو بفرست، مثلاً <code>1250</code>\nبرای پاک کردن عدد، <code>0</code> بفرست.", kb: CANCEL_KB };
     }
     if (P[1] === "rm") {
       await setPend(env, "rate");
@@ -2150,6 +2292,20 @@ async function handlePendingText(env, ctx, msg) {
     const v = await viewHall(env, 0);
     v.text = "✅ مبلغ «" + tgEscape(p.d) + "» شد " + tgN(a.toman) + "\n\n" + v.text;
     return v;
+  }
+  if (p.a === "ig") {
+    const s = faDigits(String(text)).replace(/[,٬\s]/g, "");
+    if (!/^\d{1,10}$/.test(s)) return { text: "⚠️ فقط یک عدد بفرست، مثلاً <code>1250</code>", kb: CANCEL_KB };
+    const n = parseInt(s, 10) || null;
+    await saveCfg(env, { igManual: n });
+    const st = await env.STATS_KV.get(KV_KEY, "json").catch(() => null);
+    if (st && st.data && !getEnv(env, "INSTAGRAM_TOKEN")) {
+      st.data.instagram = n;
+      await env.STATS_KV.put(KV_KEY, JSON.stringify(st));
+    }
+    memoStore.delete("stats");
+    await clearPend(env);
+    return viewSettings(env);
   }
   if (p.a === "rate") {
     const a = parseAmount(text);
@@ -2699,7 +2855,65 @@ function reymitAmt(t, env) {
   if (rate > 0 && !isToman && (isUsd || num < usdMax)) return Math.round(num * rate);
   return Math.round(num);
 }
-async function getDonate(env, ctx, debug, ttl) {
+var GOALDON_KEY = "donate:goal:v1";
+function parseSupporters(html, env) {
+  const re = /<li aria-label="تاریخ :">([^<]*)<\/li>\s*<li aria-label="نام حامی :">([\s\S]*?)<\/li>\s*<li aria-label="مبلغ :">([^<]*)<\/li>/g;
+  const rows = [];
+  let m;
+  while (m = re.exec(html)) {
+    const name = decodeEntities(m[2]).trim().slice(0, 40);
+    const text = faDigits(m[3]).trim();
+    const amount = reymitAmt({ amount: text.replace(/[^\d.]/g, ""), currency: text.replace(/[\d.,\s]/g, "") }, env);
+    rows.push({ id: m[1].trim() + "|" + name + "|" + text, name, amount });
+  }
+  return rows;
+}
+// Donors of the current goal, read from the public Reymit page by the cron (update = true)
+async function goalDonors(env, goalInfo, update) {
+  if (!REYMIT_PAGE || !env || !env.STATS_KV) return null;
+  let g = await env.STATS_KV.get(GOALDON_KEY, "json").catch(() => null);
+  if (!goalInfo || !(goalInfo.goal > 0)) return g;
+  const sig = String(goalInfo.title || "") + "|" + goalInfo.goal;
+  const stored = g && g.sig === sig ? g : null;
+  if (!update) return stored;
+  let rows = [];
+  for (const url of [getEnv(env, "REYMIT_PROXY").replace(/\/+$/, ""), "https://reymit.ir"].filter(Boolean).map((b) => b + "/" + REYMIT_PAGE + "/donators")) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }, signal: AbortSignal.timeout(8e3) });
+      if (r.ok) rows = parseSupporters(await r.text(), env);
+    } catch (e) {
+    }
+    if (rows.length) break;
+  }
+  if (!rows.length) return stored;
+  const before = JSON.stringify(g);
+  const found = stored && stored.end ? rows.map((r) => r.id).lastIndexOf(stored.end) : -1;
+  // The boundary row may have dropped off the page (then every row is this goal's), unless the rows add up to more than the goal holds.
+  const lost = stored && stored.end && found < 0 && rows.reduce((a, r) => a + r.amount, 0) > goalInfo.current;
+  let at = found < 0 ? rows.length : found;
+  if (!stored || lost) {
+    // First look at this goal: its donations are the newest rows that add up to what the goal has collected.
+    let sum = 0, best = goalInfo.current;
+    at = 0;
+    for (let i = 0; i < rows.length; i++) {
+      sum += rows[i].amount;
+      if (Math.abs(sum - goalInfo.current) < best) {
+        best = Math.abs(sum - goalInfo.current);
+        at = i + 1;
+      }
+    }
+    g = { sig, end: rows[at] ? rows[at].id : "", byName: {} };
+  }
+  const sums = {};
+  for (const r of rows.slice(0, at)) if (r.name) sums[r.name] = (sums[r.name] || 0) + r.amount;
+  // Keep the highest total seen, so a donor stays after their rows drop off the 100-row page.
+  for (const k of Object.keys(sums)) if (!(g.byName[k] >= sums[k])) g.byName[k] = sums[k];
+  g.byName = Object.fromEntries(Object.entries(g.byName).sort((a, b) => b[1] - a[1]).slice(0, 20));
+  if (JSON.stringify(g) !== before) await env.STATS_KV.put(GOALDON_KEY, JSON.stringify(g)).catch(() => {
+  });
+  return g;
+}
+async function getDonate(env, ctx, debug, ttl, track) {
   const now = Date.now();
   if (!DONATE_ON) return { data: { title: "", goal: 0, current: 0, percent: 0, top: [], last: null, lastAt: 0, link: "" }, raw: { goal: "", top: "", last: "" }, errors: {}, parts: {} };
   if (!debug && donateMem && now - donateMem.ts < (ttl || 3e4)) {
@@ -2846,6 +3060,10 @@ async function getDonate(env, ctx, debug, ttl) {
     }
     if (goalInfo && goalInfo.goal > 0) {
       const sig = String(goalInfo.title || "") + "|" + goalInfo.goal;
+      if (REYMIT_PAGE && hall.goalBaseSig !== sig) {
+        hall.goalBaseTs = hall.sig && hall.sig !== sig || hall.goalBaseSig || hall.cryptoBase || hall.extraBase ? now : 0;
+        hall.goalBaseSig = sig;
+      }
       if (hall.sig !== sig) {
         hall.cryptoBase = hall.sig ? cryptoDon && cryptoDon.total || 0 : 0;
         hall.extraBase = hall.sig ? extraDon && extraDon.total || 0 : 0;
@@ -2863,6 +3081,7 @@ async function getDonate(env, ctx, debug, ttl) {
   }
   const hallFull = hall ? Object.keys(hall.byName).filter((k) => !(hall.hidden && hall.hidden[k])).map((k) => ({ name: k, amount: hall.byName[k] })).sort((x, y) => y.amount - x.amount) : [];
   const hallTop = hallFull.slice(0, 3);
+  const goalDon = await goalDonors(env, goalInfo, track);
   topList = topList.slice(0, 3);
   const base = lastGood || (manual.goal ? manual : Object.assign({}, manual, { goal: DONATE.goal || 0 }));
   const currentVal = goalInfo ? goalInfo.current : base.current || 0;
@@ -2897,7 +3116,7 @@ async function getDonate(env, ctx, debug, ttl) {
       }
     }
   }
-  const merged = mergeExtras(data, { crypto: cryptoDon, cryptoBase, extra: extraDon, extraBase: hall && hall.extraBase || 0, full: hallFull, hall });
+  const merged = mergeExtras(data, { crypto: cryptoDon, cryptoBase, extra: extraDon, extraBase: hall && hall.extraBase || 0, full: hallFull, hall, goalDon });
   donateMem = { data: merged, ts: now, meta: { reymit: { txs, txAmt, current: data.current, goal: data.goal, title: data.title, last: data.last, sig: goalInfo && goalInfo.goal > 0 ? String(goalInfo.title || "") + "|" + goalInfo.goal : "" }, reymitOn, fetchOk: !!(goalInfo || topList.length || lastSupporter), parts: { reymit: data.current, crypto: Math.max(0, (cryptoDon && cryptoDon.total || 0) - cryptoBase), extra: Math.max(0, (extraDon && extraDon.total || 0) - (hall && hall.extraBase || 0)) } } };
   return {
     reymitOn,
@@ -3096,9 +3315,9 @@ function handleManifest() {
 var CACHE_TTL_MS = 30 * 60 * 1e3;
 var RETRY_MS = 5 * 60 * 1e3;
 // The accounts are part of the key, so changing one in site.config.js never shows old numbers
-var KV_KEY = "stats:v5:" + [YOUTUBE_HANDLE, GITHUB_USER, GITHUB_FEATURED, TELEGRAM_CHANNEL].join("|").slice(0, 400);
-var SOURCES = ["youtube", "github", "telegram", "videos", "repo", "posts"];
-var OPTIONAL = new Set(["repo", "posts"]);
+var KV_KEY = "stats:v6:" + [YOUTUBE_HANDLE, GITHUB_USER, GITHUB_FEATURED, TELEGRAM_CHANNEL, SOCIAL.instagram || ""].concat(PROJECT_REPOS).join("|").slice(0, 400);
+var SOURCES = ["youtube", "github", "telegram", "instagram", "videos", "repo", "repos", "posts"];
+var OPTIONAL = new Set(["instagram", "repo", "repos", "posts"]);
 var SEC = SITE.sections || {};
 // Sources that are not configured are never fetched and never count as errors
 var SOURCE_ON = {
@@ -3106,6 +3325,8 @@ var SOURCE_ON = {
   videos: !!YOUTUBE_HANDLE && SEC.videos !== false,
   github: !!GITHUB_USER,
   telegram: !!TELEGRAM_CHANNEL,
+  instagram: !!SOCIAL.instagram,
+  repos: PROJECT_REPOS.length > 0 && SEC.projects !== false,
   posts: !!TELEGRAM_CHANNEL && SEC.posts !== false,
   repo: !!GITHUB_FEATURED && SEC.project !== false
 };
@@ -3128,15 +3349,16 @@ async function collectStats(env) {
     errors[key] = String(e && e.message || e);
     return null;
   });
-  const [youtube, gh, telegram, videos, posts] = await Promise.all([
+  const [youtube, gh, telegram, instagram, videos, posts] = await Promise.all([
     run("youtube", () => fetchYouTube(env)),
     run("github", () => fetchGitHub(env)),
     run("telegram", fetchTelegram),
+    run("instagram", () => fetchInstagram(env)),
     run("videos", () => fetchLatestVideos(env)),
     run("posts", fetchTelegramPosts)
   ]);
   return {
-    data: { youtube, github: gh ? gh.stars : null, telegram, videos, repo: gh ? gh.repo : null, posts },
+    data: { youtube, github: gh ? gh.stars : null, telegram, instagram, videos, repo: gh ? gh.repo : null, repos: gh ? pickRepos(gh.each) : null, posts },
     errors
   };
 }
@@ -3285,6 +3507,58 @@ async function fetchYouTubeScrape() {
   if (isNaN(n)) throw new Error("could not parse " + m[1]);
   return n;
 }
+// Needs INSTAGRAM_TOKEN (a professional account), otherwise the number set in the bot is shown
+async function fetchInstagram(env) {
+  const manual = (await loadCfg(env)).igManual;
+  const fallback = typeof manual === "number" ? manual : null;
+  if (!getEnv(env, "INSTAGRAM_TOKEN")) return fallback;
+  try {
+    return await fetchInstagramApi(env);
+  } catch (e) {
+    if (fallback !== null) return fallback;
+    throw e;
+  }
+}
+async function fetchInstagramApi(env) {
+  const kv = env.STATS_KV;
+  let token = getEnv(env, "INSTAGRAM_TOKEN");
+  let saved = null;
+  if (kv) {
+    try {
+      saved = await kv.get("ig:token", "json");
+    } catch (e) {
+    }
+  }
+  if (saved && saved.src === token && saved.t) token = saved.t;
+  const now = Date.now();
+  const age = saved && saved.at ? now - saved.at : Infinity;
+  if (kv && age > 20 * 864e5) {
+    try {
+      const r = await fetch("https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=" + encodeURIComponent(token));
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.access_token) {
+        token = j.access_token;
+        await kv.put("ig:token", JSON.stringify({ t: token, at: now, src: getEnv(env, "INSTAGRAM_TOKEN") }));
+      }
+    } catch (e) {
+    }
+  }
+  const res = await fetch("https://graph.instagram.com/v21.0/me?fields=followers_count&access_token=" + encodeURIComponent(token));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error && data.error.message || "HTTP " + res.status);
+  if (typeof data.followers_count !== "number") throw new Error("followers_count missing");
+  return data.followers_count;
+}
+// Star counts of the repositories in the "projects" list only
+function pickRepos(each) {
+  const out = {};
+  const names = Object.keys(each || {});
+  for (const r of PROJECT_REPOS) {
+    const k = names.find((n) => n.toLowerCase() === r.toLowerCase());
+    if (k) out[r] = each[k];
+  }
+  return out;
+}
 async function fetchGitHub(env) {
   let apiError;
   try {
@@ -3304,6 +3578,7 @@ async function fetchGitHubApi(env) {
   if (ghToken) headers["Authorization"] = "Bearer " + ghToken;
   let total = 0;
   let repo = null;
+  const each = {};
   for (let page = 1; page <= 10; page++) {
     const res = await fetch(
       "https://api.github.com/users/" + GITHUB_USER + "/repos?per_page=100&type=owner&page=" + page,
@@ -3315,6 +3590,7 @@ async function fetchGitHubApi(env) {
     for (const r of repos) {
       if (r.fork) continue;
       total += r.stargazers_count || 0;
+      each[r.name] = r.stargazers_count || 0;
       if (String(r.name).toLowerCase() === GITHUB_FEATURED.toLowerCase()) {
         repo = {
           name: r.name,
@@ -3329,7 +3605,12 @@ async function fetchGitHubApi(env) {
     }
     if (repos.length < 100) break;
   }
-  return { stars: total, repo };
+  return { stars: total, repo, each };
+}
+function starsInBlock(seg) {
+  const m = seg.match(/\/stargazers"[^>]*>([\s\S]*?)<\/a>/) || seg.match(/aria-label="star"[\s\S]*?<\/svg>\s*([\d.,]+\s*[kKmM]?)/);
+  const n = m ? parseCompact(m[1].replace(/<[^>]+>/g, "")) : NaN;
+  return isNaN(n) ? null : n;
 }
 function parseRepoBlock(html) {
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\\-]/g, "\\$&");
@@ -3342,7 +3623,6 @@ function parseRepoBlock(html) {
   const d = seg.match(/itemprop="description"[^>]*>([\s\S]*?)<\/p>/);
   const lang = seg.match(/itemprop="programmingLanguage">([^<]+)</);
   const col = seg.match(/repo-language-color"\s+style="background-color:\s*(#[0-9a-fA-F]{3,8})/);
-  const st = seg.match(/\/stargazers">([\s\S]*?)<\/a>/);
   const fk = seg.match(/\/forks">([\s\S]*?)<\/a>/);
   const tm = seg.match(/<relative-time[^>]*datetime="([^"]+)"/);
   const n = (m) => {
@@ -3354,15 +3634,16 @@ function parseRepoBlock(html) {
     description: d ? strip(d[1]).slice(0, 240) || null : null,
     language: lang ? strip(lang[1]) : null,
     color: col ? col[1] : null,
-    stars: n(st),
+    stars: starsInBlock(seg) || 0,
     forks: n(fk),
     pushed: tm ? tm[1] : null
   };
 }
 async function fetchGitHubScrape() {
-  const re = new RegExp('href="/' + GITHUB_USER + '/[^"/]+/stargazers"[^>]*>([\\s\\S]*?)</a>', "gi");
   let total = 0;
   let repo = null;
+  let found = false;
+  const each = {};
   for (let page = 1; page <= 10; page++) {
     const res = await fetch(
       "https://github.com/" + GITHUB_USER + "?tab=repositories&type=source&page=" + page,
@@ -3370,15 +3651,19 @@ async function fetchGitHubScrape() {
     );
     if (!res.ok) throw new Error("HTTP " + res.status);
     const html = await res.text();
-    let m;
-    while (m = re.exec(html)) {
-      const n = parseCompact(m[1].replace(/<[^>]+>/g, ""));
-      if (!isNaN(n)) total += n;
-    }
+    const heads = [...html.matchAll(/href="\/[^"\/]+\/([^"\/]+)"\s+itemprop="name codeRepository"/g)];
+    heads.forEach((h, i) => {
+      const n = starsInBlock(html.slice(h.index, i + 1 < heads.length ? heads[i + 1].index : html.length));
+      if (n !== null) found = true;
+      each[h[1]] = n || 0;
+      total += n || 0;
+    });
     if (!repo) repo = parseRepoBlock(html);
     if (!/rel="next"/.test(html)) break;
   }
-  return { stars: total, repo };
+  // no count anywhere = GitHub changed the page; failing keeps the last good number instead of showing 0
+  if (!found) throw new Error("star counts not found");
+  return { stars: total, repo, each };
 }
 function decodeXml(s) {
   return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&amp;/g, "&");
